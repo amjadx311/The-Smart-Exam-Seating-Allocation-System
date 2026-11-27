@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Exam Seating Allocation System</title>
+
+    <style>
+        /* Main page design */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        /* Header */
+        header {
+            background-color: #142d4e;
+            color: #ffffff;
+            text-align: center;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            color: #cbd5e1;
+        }
+
+        /* Main container */
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 25px auto;
+        }
+
+        /* Cards */
+        .card {
+            background-color: #ffffff;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        h2 {
+            color: #142d4e;
+        }
+
+        /* Input fields */
+        input {
+            padding: 11px;
+            margin: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            background-color: #ffffff;
+        }
+
+        /* Buttons */
+        button {
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Dashboard */
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            flex: 1;
+            min-width: 130px;
+            background-color: #eaf2ff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .stat h3 {
+            color: #2563eb;
+            font-size: 25px;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background-color: #142d4e;
+            color: #ffffff;
+        }
+
+        td, th {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .message {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            input {
+                width: 90%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+        }
+
+        @media print {
+            header, .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+t
+<body>
+
+<!-- Header Section -->
+
+<header>
+    <h1>Smart Exam Seating System</h1>
+    <p>Efficient Examination Seat Management</p>
+</header>
+
+<div class="container">
+
+    <!-- Dashboard Section -->
+
+    <div class="card">
+        <h2>Dashboard</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <p>Total Students</p>
+                <h3 id="studentCount">0</h3>
+            </div>
+
+            <div class="stat">
+                <p>Total Rooms</p>
+                <h3 id="roomCount">0</h3>
+            </div>
+
+            <div class="stat">
+                <p>Allocated Seats</p>
+                <h3 id="seatCount">0</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Student Management -->
+
+    <div class="card no-print">
+        <h2>Student Management</h2>
+
+        <input type="text" id="studentName"
+        placeholder="Enter Student Name">
+
+        <input type="text" id="rollNumber"
+        placeholder="Enter Roll Number">
+
+        <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <!-- Room Management -->
+
+    <div class="card no-print">
+        <h2>Examination Room Management</h2>
+
+        <input type="text" id="roomName"
+        placeholder="Enter Room Name">
+
+        <input type="number" id="roomCapacity"
+        placeholder="Enter Room Capacity">
+
+        <button onclick="addRoom()">Add Room</button>
+    </div>
+
+    <!-- Allocation Section -->
+
+    <div class="card no-print">
+        <h2>Seat Allocation</h2>
+
+        <button onclick="allocateSeats()">
+            Generate Seating Plan
+        </button>
+
+        <button onclick="window.print()">
+            Print Seating Plan
+        </button>
+
+        <p id="message" class="message"></p>
+    </div>
+
+    <!-- Seating Report -->
+
+    <div class="card">
+        <h2>Seating Allocation Report</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Roll Number</th>
+                    <th>Room</th>
+                    <th>Seat Number</th>
+                </tr>
+            </thead>
+
+            <tbody id="allocationTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+
+// Student and room arrays
+
+let students = [];
+let rooms = [];
+
+// Function to add student
+
+function addStudent() {
+
+    let name = document.getElementById("studentName").value.trim();
+    let roll = document.getElementById("rollNumber").value.trim();
+
+    if (name === "" || roll === "") {
+
+        alert("Please enter student details");
+
+    }
+
+    else if (students.some(s => s.roll === roll)) {
+
+        alert("Roll number already exists");
+
+    }
+
+    else {
+
+        students.push({
+            name: name,
+            roll: roll
+        });
+
+        document.getElementById("studentName").value = "";
+        document.getElementById("rollNumber").value = "";
+
+        updateDashboard();
+
+        alert("Student added successfully");
+
+    }
+}
+
+// Function to add examination room
+
+function addRoom() {
+
+    let name = document.getElementById("roomName").value.trim();
+
+    let capacity = Number(
+        document.getElementById("roomCapacity").value
+    );
+
+    if (name === "" || !Number.isInteger(capacity) || capacity <= 0) {
+
+        alert("Enter valid room details");
+
+    }
+
+    else {
+
+        rooms.push({
+            name: name,
+            capacity: capacity
+        });
+
+        document.getElementById("roomName").value = "";
+        document.getElementById("roomCapacity").value = "";
+
+        updateDashboard();
+
+        alert("Room added successfully");
+
+    }
+}
+
+// Function to allocate seats
+
+function allocateSeats() {
+
+    let totalCapacity = 0;
+    let output = "";
+
+    rooms.forEach(room => {
+        totalCapacity = totalCapacity + room.capacity;
+    });
+
+    if (students.length === 0 || rooms.length === 0) {
+
+        alert("Please add students and rooms first");
+
+    }
+
+    else if (students.length > totalCapacity) {
+
+        alert("Not enough seats available");
+
+    }
+
+    else {
+
+        let index = 0;
+
+        rooms.forEach(room => {
+
+            for (
+                let seat = 1;
+                seat <= room.capacity && index < students.length;
+                seat++
+            ) {
+
+                let student = students[index];
+
+                output += "<tr>";
+
+                output += "<td>" + safe(student.name) + "</td>";
+
+                output += "<td>" + safe(student.roll) + "</td>";
+
+                output += "<td>" + safe(room.name) + "</td>";
+
+                output += "<td>" + seat + "</td>";
+
+                output += "</tr>";
+
+                index++;
+
+            }
+
+        });
+
+        document.getElementById("allocationTable").innerHTML = output;
+
+        document.getElementById("message").innerText =
+            "Seating plan generated successfully!";
+
+        updateDashboard();
+
+    }
+}
+
+// Function to update dashboard
+
+function updateDashboard() {
+
+    document.getElementById("studentCount").innerText =
+        students.length;
+
+    document.getElementById("roomCount").innerText =
+        rooms.length;
+
+    document.getElementById("seatCount").innerText =
+        document.querySelectorAll("#allocationTable tr").length;
+
+}
+
+// Function to safely display entered text without using return
+
+function safe(value) {
+
+    let span = document.createElement("span");
+
+    span.textContent = value;
+
+    let div = document.createElement("div");
+
+    div.appendChild(span);
+
+    let result = div.innerHTML;
+
+    let start = result.indexOf("<span>") + 6;
+
+    let end = result.indexOf("</span>");
+
+    result = result.substring(start, end);
+
+    return result;
+
+}
+
+</script>
+
+</body>
+</html>
